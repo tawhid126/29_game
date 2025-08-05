@@ -1,112 +1,106 @@
 import { motion } from "framer-motion";
-import { CardType } from "@shared/schema";
 import { cn } from "@/lib/utils";
+import type { Card } from "@/shared/schema";
 
 interface GameCardProps {
-  card?: CardType;
-  isBack?: boolean;
+  card: Card;
   isPlayable?: boolean;
-  isSelected?: boolean;
-  position?: "hand" | "table" | "opponent";
-  rotation?: number;
-  onClick?: (card: CardType) => void;
+  onPlay?: () => void;
   className?: string;
+  isBackCard?: boolean;
 }
 
-const suitColors = {
-  hearts: "text-red-600",
-  diamonds: "text-red-600", 
-  clubs: "text-gray-900",
-  spades: "text-gray-900"
-};
+export function GameCard({ card, isPlayable = false, onPlay, className, isBackCard = false }: GameCardProps) {
+  const suitColors = {
+    hearts: "text-red-500",
+    diamonds: "text-red-500", 
+    clubs: "text-black",
+    spades: "text-black"
+  };
 
-const suitSymbols = {
-  hearts: "♥",
-  diamonds: "♦", 
-  clubs: "♣",
-  spades: "♠"
-};
+  const suitSymbols = {
+    hearts: "♥",
+    diamonds: "♦",
+    clubs: "♣",
+    spades: "♠"
+  };
 
-export function GameCard({ 
-  card, 
-  isBack = false, 
-  isPlayable = false,
-  isSelected = false,
-  position = "hand",
-  rotation = 0,
-  onClick,
-  className 
-}: GameCardProps) {
-  const handleClick = () => {
-    if (card && isPlayable && onClick) {
-      onClick(card);
+  const getRankDisplay = (rank: string) => {
+    switch (rank) {
+      case 'A': return 'A';
+      case 'K': return 'K';
+      case 'Q': return 'Q';
+      case 'J': return 'J';
+      case '10': return '10';
+      default: return rank;
     }
   };
 
-  const cardVariants = {
-    hand: "w-20 h-28",
-    table: "w-16 h-24", 
-    opponent: "w-14 h-20"
-  };
+  if (isBackCard) {
+    return (
+      <div
+        className={cn(
+          "w-16 h-24 bg-gradient-to-br from-red-800 to-red-900 border-2 border-red-700 rounded-lg shadow-lg flex items-center justify-center cursor-default",
+          className
+        )}
+      >
+        <div className="w-10 h-10 border-2 border-red-300 rounded-full flex items-center justify-center">
+          <div className="w-6 h-6 bg-red-300 rounded-full"></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <motion.div
+      whileHover={isPlayable ? { scale: 1.05, y: -8 } : {}}
+      whileTap={isPlayable ? { scale: 0.95 } : {}}
       className={cn(
-        cardVariants[position],
-        "relative rounded-xl border-2 cursor-pointer select-none",
-        isBack 
-          ? "bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 border-slate-600 shadow-xl" 
-          : "bg-gradient-to-br from-white to-gray-50 border-gray-200 shadow-2xl",
-        isPlayable && "hover:shadow-2xl hover:border-yellow-400/50 transition-all duration-300",
-        isSelected && "transform -translate-y-4 ring-4 ring-yellow-400/80 shadow-2xl border-yellow-400",
-        !isPlayable && !isBack && "cursor-default",
+        "relative w-16 h-24 bg-white border-2 border-gray-300 rounded-lg shadow-lg cursor-pointer flex flex-col transition-all duration-200",
+        isPlayable && "hover:shadow-2xl hover:border-yellow-400",
+        !isPlayable && "cursor-default",
         className
       )}
-      style={{ 
-        transform: `rotate(${rotation}deg)` 
-      }}
-      onClick={handleClick}
-      whileHover={isPlayable ? { y: -8, scale: 1.05 } : {}}
-      whileTap={isPlayable ? { scale: 0.95 } : {}}
-      data-testid={card ? `card-${card.suit}-${card.rank}` : "card-back"}
+      onClick={isPlayable ? onPlay : undefined}
+      data-testid={`card-${card.suit}-${card.rank}`}
     >
-      {isBack ? (
-        <div className="w-full h-full flex items-center justify-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-purple-600/20"></div>
-          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
-            <span className="text-white font-bold text-lg">29</span>
+      {/* Card Content */}
+      <div className="flex-1 flex flex-col justify-between p-1">
+        {/* Top left corner */}
+        <div className="text-left">
+          <div className={cn("text-sm font-bold leading-none", suitColors[card.suit])}>
+            {getRankDisplay(card.rank)}
           </div>
-          <div className="absolute inset-2 border-2 border-blue-400/30 rounded-lg"></div>
-        </div>
-      ) : card ? (
-        <div className="w-full h-full flex flex-col items-center justify-between p-2 relative">
-          {/* Top left rank and suit */}
-          <div className="flex flex-col items-center">
-            <div className={cn("text-lg font-bold leading-none", suitColors[card.suit])}>
-              {card.rank}
-            </div>
-            <div className={cn("text-xl", suitColors[card.suit])}>
-              {suitSymbols[card.suit]}
-            </div>
-          </div>
-          
-          {/* Center symbol */}
-          <div className={cn("text-4xl", suitColors[card.suit])}>
+          <div className={cn("text-xs leading-none", suitColors[card.suit])}>
             {suitSymbols[card.suit]}
           </div>
-          
-          {/* Bottom right rank and suit (flipped) */}
-          <div className="flex flex-col items-center transform rotate-180">
-            <div className={cn("text-lg font-bold leading-none", suitColors[card.suit])}>
-              {card.rank}
-            </div>
-            <div className={cn("text-xl", suitColors[card.suit])}>
-              {suitSymbols[card.suit]}
-            </div>
+        </div>
+
+        {/* Center symbol */}
+        <div className="text-center">
+          <div className={cn("text-2xl", suitColors[card.suit])}>
+            {suitSymbols[card.suit]}
           </div>
         </div>
-      ) : (
-        <div className="w-full h-full bg-gray-200 border-2 border-dashed border-gray-400 rounded-lg"></div>
+
+        {/* Bottom right corner (upside down) */}
+        <div className="text-right transform rotate-180">
+          <div className={cn("text-sm font-bold leading-none", suitColors[card.suit])}>
+            {getRankDisplay(card.rank)}
+          </div>
+          <div className={cn("text-xs leading-none", suitColors[card.suit])}>
+            {suitSymbols[card.suit]}
+          </div>
+        </div>
+      </div>
+
+      {/* Playable indicator */}
+      {isPlayable && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="absolute inset-0 bg-yellow-400/20 rounded-lg border-2 border-yellow-400 pointer-events-none"
+        />
       )}
     </motion.div>
   );

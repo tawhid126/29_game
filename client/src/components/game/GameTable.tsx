@@ -1,52 +1,17 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { GameCard } from "./GameCard";
-import { GameStateType, PlayerType, CardType } from "@shared/schema";
 import { cn } from "@/lib/utils";
+import { GameCard } from "./GameCard";
+import type { GameState, Card } from "@/shared/schema";
 
 interface GameTableProps {
-  gameState: GameStateType;
-  currentPlayerId: string;
-  onPlayCard: (card: CardType) => void;
+  gameState: GameState;
+  onPlayCard: (card: Card) => void;
   onExitGame: () => void;
 }
 
-const suitSymbols = {
-  hearts: "♥",
-  diamonds: "♦", 
-  clubs: "♣",
-  spades: "♠"
-};
-
-const suitColors = {
-  hearts: "text-red-600",
-  diamonds: "text-red-600", 
-  clubs: "text-gray-900",
-  spades: "text-gray-900"
-};
-
-export function GameTable({ gameState, currentPlayerId, onPlayCard, onExitGame }: GameTableProps) {
-  const currentPlayer = gameState.players.find(p => p.id === currentPlayerId);
-  const isCurrentPlayerTurn = gameState.players[gameState.currentPlayer]?.id === currentPlayerId;
-  
-  // Arrange players by position (0=bottom/user, 1=top, 2=left, 3=right)
-  const playersByPosition = gameState.players.reduce((acc, player) => {
-    acc[player.position] = player;
-    return acc;
-  }, {} as Record<number, PlayerType>);
-
-  const getPlayerName = (player: PlayerType) => {
-    if (player.id === currentPlayerId) return "You";
-    return player.name;
-  };
-
-  const getPlayerRole = (player: PlayerType) => {
-    if (player.id === currentPlayerId) return "Human Player";
-    if (player.team === currentPlayer?.team) return "AI • Partner";
-    return "AI • Opponent";
-  };
-
-  const canPlayCard = (card: CardType) => {
-    if (!isCurrentPlayerTurn) return false;
+export function GameTable({ gameState, onPlayCard, onExitGame }: GameTableProps) {
+  const canPlayCard = (card: Card): boolean => {
+    if (gameState.currentPlayer !== 0) return false;
     if (gameState.status !== "playing") return false;
     
     // TODO: Implement follow suit validation
@@ -54,75 +19,75 @@ export function GameTable({ gameState, currentPlayerId, onPlayCard, onExitGame }
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-emerald-900 via-green-800 to-teal-900">
-      {/* Enhanced Background Pattern */}
+    <div className="min-h-screen relative overflow-hidden" style={{
+      background: 'linear-gradient(135deg, #8B4513 0%, #D2B48C 25%, #CD853F 50%, #A0522D 75%, #8B4513 100%)'
+    }}>
+      {/* Wooden table background with realistic wood grain */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/10 via-transparent to-emerald-400/10"></div>
         <div 
-          className="absolute inset-0 opacity-20"
+          className="absolute inset-0 opacity-40"
           style={{
             backgroundImage: `
-              radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.15) 0%, transparent 40%),
-              radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.15) 0%, transparent 40%),
-              radial-gradient(circle at 40% 80%, rgba(212, 175, 55, 0.1) 0%, transparent 50%)
+              repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 1px,
+                rgba(139, 69, 19, 0.1) 1px,
+                rgba(139, 69, 19, 0.1) 3px
+              ),
+              repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 1px,
+                rgba(160, 82, 45, 0.05) 1px,
+                rgba(160, 82, 45, 0.05) 2px
+              ),
+              radial-gradient(ellipse at center, rgba(210, 180, 140, 0.3) 0%, rgba(139, 69, 19, 0.2) 70%)
             `
           }}
         />
-        {/* Felt texture simulation */}
+      </div>
+      
+      {/* Main gaming table surface */}
+      <div className="absolute inset-0 flex items-center justify-center">
         <div 
-          className="absolute inset-0 opacity-30"
+          className="relative w-[900px] h-[600px] rounded-full shadow-2xl"
           style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='7' cy='7' r='1'/%3E%3Ccircle cx='37' cy='37' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+            background: 'radial-gradient(ellipse at center, #CD853F 0%, #A0522D 50%, #8B4513 100%)',
+            boxShadow: 'inset 0 0 100px rgba(0,0,0,0.3), 0 20px 50px rgba(0,0,0,0.5)'
           }}
-        />
+        >
+          {/* Table edge highlight */}
+          <div 
+            className="absolute inset-0 rounded-full"
+            style={{
+              background: 'linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.1) 50%, transparent 60%)',
+              boxShadow: 'inset 0 0 20px rgba(0,0,0,0.2)'
+            }}
+          />
+        </div>
       </div>
 
-      {/* Game Info Panel */}
-      <div className="absolute top-4 left-4 right-4 z-10">
+      {/* Game Header */}
+      <div className="absolute top-4 left-4 right-4 z-20">
         <div className="flex justify-between items-center">
-          {/* Enhanced Game Status */}
-          <div className="bg-gradient-to-br from-slate-800/90 to-slate-900/90 backdrop-blur-lg rounded-xl p-4 border border-yellow-500/40 shadow-2xl">
-            <div className="flex items-center space-x-6">
-              <div className="text-center">
-                <div className="text-xs text-white/60 uppercase">Round</div>
-                <div className="font-bold text-white">{gameState.currentRound}</div>
-              </div>
-              <div className="text-center">
-                <div className="text-xs text-white/60 uppercase">Trick</div>
-                <div className="font-bold text-white">{gameState.currentTrick}</div>
-              </div>
-              <div className="text-center">
-                <div className="text-xs text-white/60 uppercase">Bid</div>
-                <div className="font-bold text-yellow-400">{gameState.winningBid || "-"}</div>
-              </div>
+          {/* Game Status Panel */}
+          <div className="bg-black/70 backdrop-blur-sm rounded-lg p-3 border border-yellow-600/50">
+            <div className="flex items-center space-x-4 text-white">
+              <div className="text-yellow-400 font-bold text-lg">Feel Like Real</div>
             </div>
           </div>
 
-          {/* Trump Suit Display */}
-          <div className="bg-slate-800/80 backdrop-blur-sm rounded-lg p-3 border border-yellow-500/50">
-            <div className="flex items-center space-x-3">
-              <span className="text-xs text-white/60 uppercase">Trump</span>
-              <div className="w-8 h-8 flex items-center justify-center">
-                {gameState.trumpRevealed && gameState.trump ? (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className={cn("text-2xl", suitColors[gameState.trump])}
-                  >
-                    {suitSymbols[gameState.trump]}
-                  </motion.div>
-                ) : (
-                  <div className="w-6 h-6 bg-yellow-400/20 rounded border-2 border-yellow-500/50 flex items-center justify-center">
-                    <span className="text-xs text-yellow-400">?</span>
-                  </div>
-                )}
-              </div>
+          {/* Our Points */}
+          <div className="bg-black/70 backdrop-blur-sm rounded-lg p-3 border border-yellow-600/50">
+            <div className="text-white text-center">
+              <div className="text-yellow-400 font-bold">Our Point: {gameState.gamePoints.team1}</div>
             </div>
           </div>
 
           {/* Exit Game */}
           <button 
-            className="bg-red-600/80 hover:bg-red-700 text-white p-3 rounded-lg transition-colors"
+            className="bg-black/70 hover:bg-black/80 text-white p-3 rounded-lg transition-colors border border-gray-600"
             onClick={onExitGame}
             data-testid="button-exit-game"
           >
@@ -131,189 +96,191 @@ export function GameTable({ gameState, currentPlayerId, onPlayCard, onExitGame }
         </div>
       </div>
 
-      {/* Score Panel */}
-      <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10">
-        <div className="bg-slate-800/80 backdrop-blur-sm rounded-lg p-4 border border-yellow-500/30">
-          <div className="text-center">
-            <div className="text-xs text-white/60 uppercase mb-2">Team Scores</div>
-            <div className="flex items-center space-x-6">
-              <div className="text-center">
-                <div className="text-sm text-white/70">Team 1</div>
-                <div className="font-bold text-xl text-white">
-                  {gameState.gamePoints.team1 >= 0 ? '+' : ''}{gameState.gamePoints.team1}
-                </div>
-              </div>
-              <div className="text-yellow-400">vs</div>
-              <div className="text-center">
-                <div className="text-sm text-white/70">Team 2</div>
-                <div className="font-bold text-xl text-white">
-                  {gameState.gamePoints.team2 >= 0 ? '+' : ''}{gameState.gamePoints.team2}
-                </div>
-              </div>
+      {/* Player Positions */}
+      <div className="absolute inset-0 z-15">
+        
+        {/* North Player */}
+        <div className="absolute top-16 left-1/2 transform -translate-x-1/2 flex flex-col items-center">
+          <div className="w-16 h-16 rounded-full bg-gray-300 border-4 border-gray-600 flex items-center justify-center mb-2 shadow-lg">
+            <div className="w-12 h-12 rounded-full bg-gray-400 flex items-center justify-center">
+              <span className="text-gray-700 font-bold text-sm">AI</span>
+            </div>
+          </div>
+          <div className="bg-black/60 px-3 py-1 rounded-full">
+            <span className="text-white text-sm font-medium">North</span>
+          </div>
+          {/* North player cards (face down) */}
+          <div className="flex space-x-1 mt-2">
+            {Array.from({ length: Math.min(gameState.players[1]?.hand?.length || 8, 8) }, (_, i) => (
+              <GameCard
+                key={i}
+                card={{ suit: 'hearts', rank: 'A' }}
+                isBackCard={true}
+                className="w-8 h-12 transform"
+                style={{ transform: `rotate(${(i-4)*2}deg)` }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* West Player */}
+        <div className="absolute left-16 top-1/2 transform -translate-y-1/2 flex flex-col items-center">
+          <div className="w-16 h-16 rounded-full bg-gray-300 border-4 border-gray-600 flex items-center justify-center mb-2 shadow-lg">
+            <div className="w-12 h-12 rounded-full bg-gray-400 flex items-center justify-center">
+              <span className="text-gray-700 font-bold text-sm">AI</span>
+            </div>
+          </div>
+          <div className="bg-black/60 px-3 py-1 rounded-full">
+            <span className="text-white text-sm font-medium">West</span>
+          </div>
+          {/* West player cards (vertical) */}
+          <div className="flex flex-col space-y-1 mt-2">
+            {Array.from({ length: Math.min(gameState.players[2]?.hand?.length || 8, 8) }, (_, i) => (
+              <GameCard
+                key={i}
+                card={{ suit: 'hearts', rank: 'A' }}
+                isBackCard={true}
+                className="w-12 h-8 transform rotate-90"
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* East Player */}
+        <div className="absolute right-16 top-1/2 transform -translate-y-1/2 flex flex-col items-center">
+          <div className="w-16 h-16 rounded-full bg-gray-300 border-4 border-gray-600 flex items-center justify-center mb-2 shadow-lg">
+            <div className="w-12 h-12 rounded-full bg-gray-400 flex items-center justify-center">
+              <span className="text-gray-700 font-bold text-sm">AI</span>
+            </div>
+          </div>
+          <div className="bg-black/60 px-3 py-1 rounded-full">
+            <span className="text-white text-sm font-medium">Your Team</span>
+          </div>
+          {/* East player cards (vertical) */}
+          <div className="flex flex-col space-y-1 mt-2">
+            {Array.from({ length: Math.min(gameState.players[3]?.hand?.length || 8, 8) }, (_, i) => (
+              <GameCard
+                key={i}
+                card={{ suit: 'hearts', rank: 'A' }}
+                isBackCard={true}
+                className="w-12 h-8 transform -rotate-90"
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* South Player (Human) */}
+        <div className="absolute bottom-16 left-1/2 transform -translate-x-1/2 flex flex-col items-center">
+          <div className="bg-black/60 px-3 py-1 rounded-full mb-2">
+            <span className="text-white text-sm font-medium">South</span>
+          </div>
+          <div className="w-16 h-16 rounded-full bg-gray-300 border-4 border-gray-600 flex items-center justify-center shadow-lg">
+            <div className="w-12 h-12 rounded-full bg-blue-400 flex items-center justify-center">
+              <span className="text-white font-bold text-sm">P</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Card Table Layout */}
-      <div className="relative w-full h-screen flex items-center justify-center">
-        
-        {/* Top Player (Position 1) */}
-        {playersByPosition[1] && (
-          <div className="absolute top-24 left-1/2 transform -translate-x-1/2">
-            <div className="text-center mb-4">
-              <div className="bg-slate-800/60 rounded-lg px-3 py-1 border border-yellow-500/30">
-                <span className="text-sm text-white font-medium">
-                  {getPlayerName(playersByPosition[1])}
-                </span>
-                <div className="text-xs text-white/60">{getPlayerRole(playersByPosition[1])}</div>
-              </div>
-            </div>
-            <div className="flex justify-center space-x-1">
-              {playersByPosition[1].cards?.map((_, index) => (
+      {/* Player Hand (Bottom) */}
+      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-20">
+        <div className="flex space-x-2">
+          {gameState.players[0]?.hand.map((card, index) => (
+            <GameCard
+              key={`${card.suit}-${card.rank}`}
+              card={card}
+              isPlayable={canPlayCard(card)}
+              onPlay={() => onPlayCard(card)}
+              className="transform hover:scale-110 hover:-translate-y-4 transition-all duration-200"
+              data-testid={`card-${card.suit}-${card.rank}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Center Area - Played Cards */}
+      <div className="absolute inset-0 flex items-center justify-center z-15">
+        <div className="relative">
+          {/* Trump card display */}
+          <div className="absolute -top-20 left-1/2 transform -translate-x-1/2">
+            <div className="text-center">
+              <div className="text-white text-sm mb-2">Trump</div>
+              {gameState.trumpRevealed && gameState.trump ? (
                 <GameCard
-                  key={index}
-                  isBack={true}
-                  position="opponent"
-                  rotation={Math.random() * 4 - 2}
+                  card={{ suit: gameState.trump, rank: 'J' }}
+                  isPlayable={false}
+                  className="transform scale-75"
                 />
-              ))}
+              ) : (
+                <div className="w-16 h-24 bg-red-800 border border-red-900 rounded shadow-md flex items-center justify-center">
+                  <span className="text-white text-xs">?</span>
+                </div>
+              )}
             </div>
           </div>
-        )}
 
-        {/* Left Player (Position 2) */}
-        {playersByPosition[2] && (
-          <div className="absolute left-12 top-1/2 transform -translate-y-1/2">
-            <div className="text-center mb-4 -rotate-90">
-              <div className="bg-slate-800/60 rounded-lg px-3 py-1 border border-yellow-500/30">
-                <span className="text-sm text-white font-medium">
-                  {getPlayerName(playersByPosition[2])}
-                </span>
-                <div className="text-xs text-white/60">{getPlayerRole(playersByPosition[2])}</div>
-              </div>
-            </div>
-            <div className="flex flex-col space-y-1">
-              {playersByPosition[2].cards?.map((_, index) => (
-                <GameCard
-                  key={index}
-                  isBack={true}
-                  position="opponent"
-                  rotation={90}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Right Player (Position 3) */}
-        {playersByPosition[3] && (
-          <div className="absolute right-12 top-1/2 transform -translate-y-1/2">
-            <div className="text-center mb-4 rotate-90">
-              <div className="bg-slate-800/60 rounded-lg px-3 py-1 border border-yellow-500/30">
-                <span className="text-sm text-white font-medium">
-                  {getPlayerName(playersByPosition[3])}
-                </span>
-                <div className="text-xs text-white/60">{getPlayerRole(playersByPosition[3])}</div>
-              </div>
-            </div>
-            <div className="flex flex-col space-y-1">
-              {playersByPosition[3].cards?.map((_, index) => (
-                <GameCard
-                  key={index}
-                  isBack={true}
-                  position="opponent"
-                  rotation={-90}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Center Play Area */}
-        <div className="w-80 h-80 border-4 border-yellow-500/30 rounded-full relative flex items-center justify-center">
-          {/* Table center decoration */}
-          <div className="w-32 h-32 bg-yellow-400/10 rounded-full border-2 border-yellow-500/30 flex items-center justify-center">
-            <i className="fas fa-diamond text-4xl text-yellow-400/50"></i>
-          </div>
-
-          {/* Played Cards in Current Trick */}
-          <AnimatePresence>
-            {gameState.currentTrickCards.map((playedCard, index) => {
-              const player = gameState.players.find(p => p.id === playedCard.playerId);
-              const position = player?.position || 0;
+          {/* Current trick cards */}
+          <div className="relative w-32 h-32">
+            {gameState.currentTrickCards.map((trickCard, index) => {
+              const positions = [
+                { top: '-60px', left: '50%', transform: 'translateX(-50%)' }, // North
+                { top: '50%', left: '-60px', transform: 'translateY(-50%)' }, // West  
+                { top: '50%', right: '-60px', transform: 'translateY(-50%)' }, // East
+                { bottom: '-60px', left: '50%', transform: 'translateX(-50%)' } // South
+              ];
               
-              // Position cards around the center based on player position
-              const positions = {
-                0: "absolute bottom-8 left-1/2 transform -translate-x-1/2", // Bottom
-                1: "absolute top-8 left-1/2 transform -translate-x-1/2",    // Top  
-                2: "absolute left-8 top-1/2 transform -translate-y-1/2",    // Left
-                3: "absolute right-8 top-1/2 transform -translate-y-1/2"    // Right
-              };
-
               return (
                 <motion.div
-                  key={playedCard.playerId}
-                  className={positions[position as keyof typeof positions]}
-                  initial={{ scale: 0, y: -50 }}
-                  animate={{ scale: 1, y: 0 }}
-                  exit={{ scale: 0 }}
+                  key={`trick-${index}`}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  className="absolute"
+                  style={positions[trickCard.playedBy] || positions[0]}
                 >
                   <GameCard
-                    card={playedCard.card}
-                    position="table"
-                    rotation={position === 2 ? 90 : position === 3 ? -90 : 0}
+                    card={trickCard.card}
+                    isPlayable={false}
+                    className="pointer-events-none transform scale-90"
                   />
                 </motion.div>
               );
             })}
-          </AnimatePresence>
-        </div>
-
-        {/* Current Player's Hand (Bottom - Position 0) */}
-        {currentPlayer && (
-          <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2">
-            <div className="text-center mb-4">
-              <div className="bg-slate-800/60 rounded-lg px-3 py-1 border border-yellow-500/30">
-                <span className="text-sm text-white font-medium">You</span>
-                <div className="text-xs text-white/60">Human Player</div>
-              </div>
-            </div>
-            
-            <div className="flex justify-center space-x-2">
-              {currentPlayer.cards?.map((card) => (
-                <GameCard
-                  key={card.id}
-                  card={card}
-                  position="hand"
-                  isPlayable={canPlayCard(card)}
-                  onClick={onPlayCard}
-                />
-              ))}
-            </div>
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Turn Indicator */}
-      {gameState.status === "playing" && (
-        <div className="absolute bottom-4 right-4 z-10">
-          <div className={cn(
-            "bg-slate-800/80 backdrop-blur-sm rounded-lg p-3 border",
-            isCurrentPlayerTurn ? "border-green-500" : "border-yellow-500/30"
-          )}>
-            <div className="text-center">
-              <div className="text-xs text-white/60 uppercase">Current Turn</div>
-              <div className="font-bold text-white">
-                {getPlayerName(gameState.players[gameState.currentPlayer])}
+      {/* Modals */}
+      <AnimatePresence>
+        {gameState.status === "bidding" && gameState.currentPlayer === 0 && (
+          <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl border-2 border-yellow-500/60 p-8 max-w-lg w-full mx-4 shadow-2xl"
+            >
+              <div className="text-center">
+                <h3 className="text-3xl font-bold text-white mb-4">Place Your Bid</h3>
+                <p className="text-white/80 mb-6">Minimum bid: {gameState.minBid || 16}</p>
+                <div className="flex space-x-4">
+                  <button 
+                    className="flex-1 bg-red-600/20 hover:bg-red-600/40 text-red-300 border-red-500/50 py-3 px-6 rounded-lg"
+                    onClick={() => {/* Handle pass */}}
+                  >
+                    Pass
+                  </button>
+                  <button 
+                    className="flex-1 bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-lg"
+                    onClick={() => {/* Handle bid */}}
+                  >
+                    Bid
+                  </button>
+                </div>
               </div>
-              {isCurrentPlayerTurn && (
-                <div className="text-xs text-green-400 mt-1">Your turn!</div>
-              )}
-            </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }

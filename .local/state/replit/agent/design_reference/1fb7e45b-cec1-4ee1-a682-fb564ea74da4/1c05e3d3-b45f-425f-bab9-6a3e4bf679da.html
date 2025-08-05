@@ -1,0 +1,792 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>29 Card Game - Traditional South Asian Card Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'game-green': '#2D5016',
+                        'game-sage': '#4A7C59',
+                        'game-gold': '#D4AF37',
+                        'game-cream': '#F4E4BC',
+                        'trump-amber': '#EAB308',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'card-deal': 'cardDeal 0.5s ease-out',
+                        'card-flip': 'cardFlip 0.3s ease-in-out',
+                        'trump-reveal': 'trumpReveal 0.8s ease-out',
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        @keyframes cardDeal {
+            from { transform: translateY(-100px) rotate(-10deg); opacity: 0; }
+            to { transform: translateY(0) rotate(0deg); opacity: 1; }
+        }
+        @keyframes cardFlip {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(90deg); }
+            100% { transform: rotateY(0deg); }
+        }
+        @keyframes trumpReveal {
+            0% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .card-shadow {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .game-table {
+            background: radial-gradient(ellipse at center, #2D5016 0%, #1F2937 100%);
+        }
+        .traditional-pattern {
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(212, 175, 55, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(212, 175, 55, 0.1) 0%, transparent 50%);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 font-inter text-white overflow-x-hidden">
+    
+    <!-- @COMPONENT: AppHeader -->
+    <header class="bg-game-green border-b-2 border-game-gold/30 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-game-gold rounded-lg flex items-center justify-center">
+                        <i class="fas fa-diamond text-game-green text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-game-cream">29 Card Game</h1>
+                        <p class="text-sm text-game-cream/70">Traditional South Asian</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- @STATE: userCoins:number = 5000 -->
+                    <div class="flex items-center space-x-2 bg-game-gold/20 px-3 py-1 rounded-full">
+                        <i class="fas fa-coins text-game-gold"></i>
+                        <span class="text-game-cream font-medium" data-bind="user.coins">5,000</span>
+                    </div>
+                    
+                    <button class="p-2 text-game-cream hover:bg-game-gold/20 rounded-lg transition-colors">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    
+                    <button class="p-2 text-game-cream hover:bg-game-gold/20 rounded-lg transition-colors">
+                        <i class="fas fa-user-circle text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: AppHeader -->
+
+    <!-- @COMPONENT: GameModeSelector [show when no active game] -->
+    <div id="gameModeSelector" class="min-h-screen bg-gradient-to-br from-slate-900 via-game-green/20 to-slate-800 traditional-pattern">
+        <div class="container mx-auto px-4 py-12">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl md:text-5xl font-bold text-game-cream mb-4">Choose Your Game Mode</h2>
+                <p class="text-xl text-game-cream/80">Master the traditional 29 card game from South Asia</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <!-- Single Player Mode -->
+                <div class="bg-slate-800/50 backdrop-blur-sm rounded-xl border border-game-gold/30 p-6 hover:border-game-gold/60 transition-all duration-300 cursor-pointer group">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-game-gold/20 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-game-gold/30 transition-colors">
+                            <i class="fas fa-robot text-3xl text-game-gold"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-game-cream mb-3">Single Player</h3>
+                        <p class="text-game-cream/70 mb-6">Play against smart AI opponents and master your skills</p>
+                        
+                        <div class="space-y-2 text-sm text-game-cream/60 mb-6">
+                            <div class="flex items-center justify-center space-x-2">
+                                <i class="fas fa-check text-game-gold"></i>
+                                <span>3 AI Opponents</span>
+                            </div>
+                            <div class="flex items-center justify-center space-x-2">
+                                <i class="fas fa-check text-game-gold"></i>
+                                <span>Offline Play</span>
+                            </div>
+                            <div class="flex items-center justify-center space-x-2">
+                                <i class="fas fa-check text-game-gold"></i>
+                                <span>Practice Mode</span>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full bg-game-green hover:bg-game-sage text-game-cream font-semibold py-3 px-6 rounded-lg transition-colors" data-event="click:startSinglePlayer">
+                            Start Game
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Online Multiplayer -->
+                <div class="bg-slate-800/50 backdrop-blur-sm rounded-xl border border-game-gold/30 p-6 hover:border-game-gold/60 transition-all duration-300 cursor-pointer group">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-game-gold/20 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-game-gold/30 transition-colors">
+                            <i class="fas fa-globe text-3xl text-game-gold"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-game-cream mb-3">Online Multiplayer</h3>
+                        <p class="text-game-cream/70 mb-6">Challenge players from around the world</p>
+                        
+                        <div class="space-y-2 text-sm text-game-cream/60 mb-6">
+                            <div class="flex items-center justify-center space-x-2">
+                                <i class="fas fa-check text-game-gold"></i>
+                                <span>Real Players</span>
+                            </div>
+                            <div class="flex items-center justify-center space-x-2">
+                                <i class="fas fa-check text-game-gold"></i>
+                                <span>Competitive Play</span>
+                            </div>
+                            <div class="flex items-center justify-center space-x-2">
+                                <i class="fas fa-check text-game-gold"></i>
+                                <span>Leaderboards</span>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full bg-game-green hover:bg-game-sage text-game-cream font-semibold py-3 px-6 rounded-lg transition-colors" data-event="click:startOnlineGame">
+                            Find Players
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bluetooth Multiplayer -->
+                <div class="bg-slate-800/50 backdrop-blur-sm rounded-xl border border-game-gold/30 p-6 hover:border-game-gold/60 transition-all duration-300 cursor-pointer group">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-game-gold/20 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-game-gold/30 transition-colors">
+                            <i class="fab fa-bluetooth text-3xl text-game-gold"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-game-cream mb-3">Bluetooth</h3>
+                        <p class="text-game-cream/70 mb-6">Play with friends nearby without internet</p>
+                        
+                        <div class="space-y-2 text-sm text-game-cream/60 mb-6">
+                            <div class="flex items-center justify-center space-x-2">
+                                <i class="fas fa-check text-game-gold"></i>
+                                <span>No Internet Required</span>
+                            </div>
+                            <div class="flex items-center justify-center space-x-2">
+                                <i class="fas fa-check text-game-gold"></i>
+                                <span>Local Friends</span>
+                            </div>
+                            <div class="flex items-center justify-center space-x-2">
+                                <i class="fas fa-check text-game-gold"></i>
+                                <span>Private Games</span>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full bg-game-green hover:bg-game-sage text-game-cream font-semibold py-3 px-6 rounded-lg transition-colors" data-event="click:startBluetoothGame">
+                            Connect
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tutorial Section -->
+            <div class="mt-16 text-center">
+                <div class="bg-slate-800/30 backdrop-blur-sm rounded-xl border border-game-gold/20 p-8 max-w-4xl mx-auto">
+                    <h3 class="text-2xl font-bold text-game-cream mb-4">New to 29 Card Game?</h3>
+                    <p class="text-game-cream/70 mb-6">Learn the rules and strategies of this beloved South Asian card game</p>
+                    
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <button class="bg-game-gold hover:bg-game-gold/80 text-game-green font-semibold py-3 px-6 rounded-lg transition-colors" data-event="click:showTutorial">
+                            <i class="fas fa-graduation-cap mr-2"></i>
+                            Tutorial
+                        </button>
+                        <button class="bg-slate-700 hover:bg-slate-600 text-game-cream font-semibold py-3 px-6 rounded-lg transition-colors" data-event="click:showRules">
+                            <i class="fas fa-book mr-2"></i>
+                            Game Rules
+                        </button>
+                        <button class="bg-slate-700 hover:bg-slate-600 text-game-cream font-semibold py-3 px-6 rounded-lg transition-colors" data-event="click:showStrategies">
+                            <i class="fas fa-lightbulb mr-2"></i>
+                            Strategies
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: GameModeSelector -->
+
+    <!-- @COMPONENT: GameTable [main game interface] -->
+    <div id="gameTable" class="hidden min-h-screen game-table relative overflow-hidden">
+        
+        <!-- Game Info Panel -->
+        <div class="absolute top-4 left-4 right-4 z-10">
+            <div class="flex justify-between items-center">
+                <!-- Game Status -->
+                <div class="bg-slate-800/80 backdrop-blur-sm rounded-lg p-3 border border-game-gold/30">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-center">
+                            <div class="text-xs text-game-cream/60 uppercase">Round</div>
+                            <div class="font-bold text-game-cream" data-bind="game.currentRound">3</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs text-game-cream/60 uppercase">Trick</div>
+                            <div class="font-bold text-game-cream" data-bind="game.currentTrick">2</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs text-game-cream/60 uppercase">Bid</div>
+                            <div class="font-bold text-trump-amber" data-bind="game.currentBid">22</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trump Suit Display -->
+                <!-- @STATE: trumpSuit:string = "hidden" | "hearts" | "diamonds" | "clubs" | "spades" -->
+                <div id="trumpDisplay" class="bg-slate-800/80 backdrop-blur-sm rounded-lg p-3 border border-trump-amber/50">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-xs text-game-cream/60 uppercase">Trump</span>
+                        <div id="trumpSuitIcon" class="w-8 h-8 flex items-center justify-center">
+                            <div class="w-6 h-6 bg-trump-amber/20 rounded border-2 border-trump-amber/50 flex items-center justify-center">
+                                <span class="text-xs text-trump-amber">?</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exit Game -->
+                <button class="bg-red-600/80 hover:bg-red-700 text-white p-3 rounded-lg transition-colors" data-event="click:exitGame">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Score Panel -->
+        <div class="absolute top-4 left-1/2 transform -translate-x-1/2 z-10">
+            <div class="bg-slate-800/80 backdrop-blur-sm rounded-lg p-4 border border-game-gold/30">
+                <div class="text-center">
+                    <div class="text-xs text-game-cream/60 uppercase mb-2">Team Scores</div>
+                    <div class="flex items-center space-x-6">
+                        <div class="text-center">
+                            <div class="text-sm text-game-cream/70">Team 1</div>
+                            <div class="font-bold text-xl text-game-cream" data-bind="scores.team1">+2</div>
+                        </div>
+                        <div class="text-game-gold">vs</div>
+                        <div class="text-center">
+                            <div class="text-sm text-game-cream/70">Team 2</div>
+                            <div class="font-bold text-xl text-game-cream" data-bind="scores.team2">-1</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Table Layout -->
+        <div class="relative w-full h-screen flex items-center justify-center">
+            
+            <!-- Top Player (Opponent 1) -->
+            <div class="absolute top-24 left-1/2 transform -translate-x-1/2">
+                <div class="text-center mb-4">
+                    <div class="bg-slate-800/60 rounded-lg px-3 py-1 border border-game-gold/30">
+                        <span class="text-sm text-game-cream font-medium" data-bind="players.top.name">Player 2</span>
+                        <div class="text-xs text-game-cream/60">AI • Partner</div>
+                    </div>
+                </div>
+                <!-- @MAP: topPlayerCards.map(card => ( -->
+                <div class="flex justify-center space-x-1">
+                    <div class="w-12 h-16 bg-slate-700 border-2 border-slate-600 rounded-lg card-shadow transform rotate-2"></div>
+                    <div class="w-12 h-16 bg-slate-700 border-2 border-slate-600 rounded-lg card-shadow"></div>
+                    <div class="w-12 h-16 bg-slate-700 border-2 border-slate-600 rounded-lg card-shadow transform -rotate-1"></div>
+                    <div class="w-12 h-16 bg-slate-700 border-2 border-slate-600 rounded-lg card-shadow transform rotate-1"></div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+
+            <!-- Left Player (Opponent 2) -->
+            <div class="absolute left-12 top-1/2 transform -translate-y-1/2">
+                <div class="text-center mb-4 -rotate-90">
+                    <div class="bg-slate-800/60 rounded-lg px-3 py-1 border border-game-gold/30">
+                        <span class="text-sm text-game-cream font-medium" data-bind="players.left.name">Player 3</span>
+                        <div class="text-xs text-game-cream/60">AI • Opponent</div>
+                    </div>
+                </div>
+                <div class="flex flex-col space-y-1">
+                    <div class="w-12 h-16 bg-slate-700 border-2 border-slate-600 rounded-lg card-shadow transform rotate-90"></div>
+                    <div class="w-12 h-16 bg-slate-700 border-2 border-slate-600 rounded-lg card-shadow transform rotate-90"></div>
+                    <div class="w-12 h-16 bg-slate-700 border-2 border-slate-600 rounded-lg card-shadow transform rotate-90"></div>
+                    <div class="w-12 h-16 bg-slate-700 border-2 border-slate-600 rounded-lg card-shadow transform rotate-90"></div>
+                </div>
+            </div>
+
+            <!-- Right Player (Opponent 3) -->
+            <div class="absolute right-12 top-1/2 transform -translate-y-1/2">
+                <div class="text-center mb-4 rotate-90">
+                    <div class="bg-slate-800/60 rounded-lg px-3 py-1 border border-game-gold/30">
+                        <span class="text-sm text-game-cream font-medium" data-bind="players.right.name">Player 4</span>
+                        <div class="text-xs text-game-cream/60">AI • Opponent</div>
+                    </div>
+                </div>
+                <div class="flex flex-col space-y-1">
+                    <div class="w-12 h-16 bg-slate-700 border-2 border-slate-600 rounded-lg card-shadow transform -rotate-90"></div>
+                    <div class="w-12 h-16 bg-slate-700 border-2 border-slate-600 rounded-lg card-shadow transform -rotate-90"></div>
+                    <div class="w-12 h-16 bg-slate-700 border-2 border-slate-600 rounded-lg card-shadow transform -rotate-90"></div>
+                    <div class="w-12 h-16 bg-slate-700 border-2 border-slate-600 rounded-lg card-shadow transform -rotate-90"></div>
+                </div>
+            </div>
+
+            <!-- Center Play Area -->
+            <div class="w-80 h-80 border-4 border-game-gold/30 rounded-full relative flex items-center justify-center">
+                <!-- Table center decoration -->
+                <div class="w-32 h-32 bg-game-gold/10 rounded-full border-2 border-game-gold/30 flex items-center justify-center">
+                    <i class="fas fa-diamond text-4xl text-game-gold/50"></i>
+                </div>
+
+                <!-- Played Cards in Current Trick -->
+                <div id="playedCards" class="absolute inset-0">
+                    <!-- Top player's played card -->
+                    <div class="absolute top-8 left-1/2 transform -translate-x-1/2">
+                        <div class="w-16 h-22 bg-white border-2 border-gray-300 rounded-lg card-shadow flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="text-2xl text-red-600">♥</div>
+                                <div class="text-lg font-bold text-gray-800">A</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Left player's played card -->
+                    <div class="absolute left-8 top-1/2 transform -translate-y-1/2">
+                        <div class="w-16 h-22 bg-white border-2 border-gray-300 rounded-lg card-shadow flex items-center justify-center transform rotate-90">
+                            <div class="text-center">
+                                <div class="text-2xl text-black">♠</div>
+                                <div class="text-lg font-bold text-gray-800">K</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right player's played card -->
+                    <div class="absolute right-8 top-1/2 transform -translate-y-1/2">
+                        <div class="w-16 h-22 bg-white border-2 border-gray-300 rounded-lg card-shadow flex items-center justify-center transform -rotate-90">
+                            <div class="text-center">
+                                <div class="text-2xl text-red-600">♦</div>
+                                <div class="text-lg font-bold text-gray-800">J</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Player's Hand (Bottom) -->
+            <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2">
+                <div class="text-center mb-4">
+                    <div class="bg-slate-800/60 rounded-lg px-3 py-1 border border-game-gold/30">
+                        <span class="text-sm text-game-cream font-medium" data-bind="players.bottom.name">You</span>
+                        <div class="text-xs text-game-cream/60">Human Player</div>
+                    </div>
+                </div>
+                
+                <!-- Player's cards -->
+                <div class="flex justify-center space-x-2">
+                    <!-- @MAP: playerCards.map(card => ( -->
+                    <div class="w-16 h-22 bg-white border-2 border-gray-300 rounded-lg card-shadow cursor-pointer hover:transform hover:-translate-y-2 transition-transform duration-200 flex items-center justify-center" data-event="click:playCard" data-card-id="heart-9">
+                        <div class="text-center">
+                            <div class="text-2xl text-red-600">♥</div>
+                            <div class="text-lg font-bold text-gray-800">9</div>
+                        </div>
+                    </div>
+                    
+                    <div class="w-16 h-22 bg-white border-2 border-gray-300 rounded-lg card-shadow cursor-pointer hover:transform hover:-translate-y-2 transition-transform duration-200 flex items-center justify-center" data-event="click:playCard" data-card-id="club-j">
+                        <div class="text-center">
+                            <div class="text-2xl text-black">♣</div>
+                            <div class="text-lg font-bold text-gray-800">J</div>
+                        </div>
+                    </div>
+                    
+                    <div class="w-16 h-22 bg-white border-2 border-gray-300 rounded-lg card-shadow cursor-pointer hover:transform hover:-translate-y-2 transition-transform duration-200 flex items-center justify-center" data-event="click:playCard" data-card-id="diamond-a">
+                        <div class="text-center">
+                            <div class="text-2xl text-red-600">♦</div>
+                            <div class="text-lg font-bold text-gray-800">A</div>
+                        </div>
+                    </div>
+                    
+                    <div class="w-16 h-22 bg-white border-2 border-gray-300 rounded-lg card-shadow cursor-pointer hover:transform hover:-translate-y-2 transition-transform duration-200 flex items-center justify-center" data-event="click:playCard" data-card-id="spade-10">
+                        <div class="text-center">
+                            <div class="text-2xl text-black">♠</div>
+                            <div class="text-lg font-bold text-gray-800">10</div>
+                        </div>
+                    </div>
+                    
+                    <div class="w-16 h-22 bg-white border-2 border-gray-300 rounded-lg card-shadow cursor-pointer hover:transform hover:-translate-y-2 transition-transform duration-200 flex items-center justify-center" data-event="click:playCard" data-card-id="heart-k">
+                        <div class="text-center">
+                            <div class="text-2xl text-red-600">♥</div>
+                            <div class="text-lg font-bold text-gray-800">K</div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: GameTable -->
+
+    <!-- @COMPONENT: BiddingModal -->
+    <div id="biddingModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div class="bg-slate-800 rounded-xl border-2 border-game-gold/50 p-8 max-w-md w-full mx-4">
+            <div class="text-center mb-6">
+                <h3 class="text-2xl font-bold text-game-cream mb-2">Place Your Bid</h3>
+                <p class="text-game-cream/70">Minimum bid: <span class="text-trump-amber font-semibold">15</span></p>
+                <p class="text-game-cream/70">Current highest: <span class="text-trump-amber font-semibold" data-bind="bidding.currentHighest">18</span></p>
+            </div>
+
+            <!-- @STATE: selectedBid:number = 15 -->
+            <div class="mb-6">
+                <div class="flex items-center justify-center space-x-4 mb-4">
+                    <button class="w-12 h-12 bg-slate-700 hover:bg-slate-600 rounded-lg text-game-cream font-bold text-xl" data-event="click:decreaseBid">-</button>
+                    <div class="text-4xl font-bold text-trump-amber min-w-[80px] text-center" data-bind="bidding.selectedBid">19</div>
+                    <button class="w-12 h-12 bg-slate-700 hover:bg-slate-600 rounded-lg text-game-cream font-bold text-xl" data-event="click:increaseBid">+</button>
+                </div>
+                
+                <div class="w-full bg-slate-700 rounded-lg h-2">
+                    <div class="bg-trump-amber h-2 rounded-lg transition-all duration-300" style="width: 30%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-game-cream/60 mt-1">
+                    <span>15</span>
+                    <span>28</span>
+                </div>
+            </div>
+
+            <div class="flex space-x-4">
+                <button class="flex-1 bg-slate-700 hover:bg-slate-600 text-game-cream font-semibold py-3 px-6 rounded-lg transition-colors" data-event="click:passBid">
+                    Pass
+                </button>
+                <button class="flex-1 bg-trump-amber hover:bg-trump-amber/80 text-slate-900 font-semibold py-3 px-6 rounded-lg transition-colors" data-event="click:confirmBid">
+                    Bid <span data-bind="bidding.selectedBid">19</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: BiddingModal -->
+
+    <!-- @COMPONENT: TrumpSuitModal -->
+    <div id="trumpSuitModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div class="bg-slate-800 rounded-xl border-2 border-game-gold/50 p-8 max-w-md w-full mx-4">
+            <div class="text-center mb-6">
+                <h3 class="text-2xl font-bold text-game-cream mb-2">Choose Trump Suit</h3>
+                <p class="text-game-cream/70">Your bid: <span class="text-trump-amber font-semibold" data-bind="bidding.winningBid">22</span></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <button class="bg-slate-700 hover:bg-red-600/20 border-2 border-transparent hover:border-red-500 rounded-lg p-6 transition-all duration-200" data-event="click:selectTrump" data-suit="hearts">
+                    <div class="text-center">
+                        <div class="text-4xl text-red-600 mb-2">♥</div>
+                        <div class="text-game-cream font-medium">Hearts</div>
+                    </div>
+                </button>
+                
+                <button class="bg-slate-700 hover:bg-red-600/20 border-2 border-transparent hover:border-red-500 rounded-lg p-6 transition-all duration-200" data-event="click:selectTrump" data-suit="diamonds">
+                    <div class="text-center">
+                        <div class="text-4xl text-red-600 mb-2">♦</div>
+                        <div class="text-game-cream font-medium">Diamonds</div>
+                    </div>
+                </button>
+                
+                <button class="bg-slate-700 hover:bg-gray-600/20 border-2 border-transparent hover:border-gray-400 rounded-lg p-6 transition-all duration-200" data-event="click:selectTrump" data-suit="clubs">
+                    <div class="text-center">
+                        <div class="text-4xl text-black mb-2">♣</div>
+                        <div class="text-game-cream font-medium">Clubs</div>
+                    </div>
+                </button>
+                
+                <button class="bg-slate-700 hover:bg-gray-600/20 border-2 border-transparent hover:border-gray-400 rounded-lg p-6 transition-all duration-200" data-event="click:selectTrump" data-suit="spades">
+                    <div class="text-center">
+                        <div class="text-4xl text-black mb-2">♠</div>
+                        <div class="text-game-cream font-medium">Spades</div>
+                    </div>
+                </button>
+            </div>
+
+            <div class="text-center">
+                <p class="text-sm text-game-cream/60">Trump suit will remain hidden until revealed during play</p>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: TrumpSuitModal -->
+
+    <!-- @COMPONENT: GameResultModal -->
+    <div id="gameResultModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div class="bg-slate-800 rounded-xl border-2 border-game-gold/50 p-8 max-w-lg w-full mx-4">
+            <!-- @STATE: gameResult:"win"|"lose"|"draw" = "win" -->
+            <div class="text-center mb-6">
+                <div class="w-20 h-20 bg-game-gold/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-trophy text-4xl text-game-gold"></i>
+                </div>
+                <h3 class="text-3xl font-bold text-game-cream mb-2">Victory!</h3>
+                <p class="text-game-cream/70">Your team reached +6 game points</p>
+            </div>
+
+            <div class="bg-slate-700/50 rounded-lg p-6 mb-6">
+                <div class="grid grid-cols-2 gap-4 text-center">
+                    <div>
+                        <div class="text-2xl font-bold text-game-cream" data-bind="finalScores.team1">+6</div>
+                        <div class="text-sm text-game-cream/60">Your Team</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold text-game-cream" data-bind="finalScores.team2">-2</div>
+                        <div class="text-sm text-game-cream/60">Opponents</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-700/30 rounded-lg p-4 mb-6">
+                <div class="text-center">
+                    <div class="text-sm text-game-cream/60 mb-2">Coins Earned</div>
+                    <div class="text-2xl font-bold text-game-gold">+250</div>
+                </div>
+            </div>
+
+            <div class="flex space-x-4">
+                <button class="flex-1 bg-slate-700 hover:bg-slate-600 text-game-cream font-semibold py-3 px-6 rounded-lg transition-colors" data-event="click:backToMenu">
+                    Main Menu
+                </button>
+                <button class="flex-1 bg-game-green hover:bg-game-sage text-game-cream font-semibold py-3 px-6 rounded-lg transition-colors" data-event="click:playAgain">
+                    Play Again
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: GameResultModal -->
+
+    <!-- @COMPONENT: TutorialModal -->
+    <div id="tutorialModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 overflow-y-auto">
+        <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="bg-slate-800 rounded-xl border-2 border-game-gold/50 max-w-4xl w-full max-h-screen overflow-y-auto">
+                <div class="sticky top-0 bg-slate-800 border-b border-game-gold/30 p-6 flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-game-cream">How to Play 29 Card Game</h3>
+                    <button class="text-game-cream hover:text-game-gold transition-colors" data-event="click:closeTutorial">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <div class="p-6 space-y-6">
+                    <!-- Game Overview -->
+                    <section>
+                        <h4 class="text-xl font-semibold text-game-gold mb-3">Game Overview</h4>
+                        <p class="text-game-cream/80 leading-relaxed">
+                            29 is a traditional South Asian trick-taking card game played by 4 players in 2 partnerships. 
+                            Players bid to determine the trump suit and try to score points by winning tricks containing high-value cards.
+                        </p>
+                    </section>
+
+                    <!-- Card Values -->
+                    <section>
+                        <h4 class="text-xl font-semibold text-game-gold mb-3">Card Values & Ranking</h4>
+                        <div class="bg-slate-700/50 rounded-lg p-4">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <h5 class="font-semibold text-game-cream mb-2">Card Ranking (High to Low):</h5>
+                                    <ul class="text-game-cream/80 space-y-1">
+                                        <li>Jack (J) - 3 points</li>
+                                        <li>Nine (9) - 2 points</li>
+                                        <li>Ace (A) - 1 point</li>
+                                        <li>Ten (10) - 1 point</li>
+                                        <li>King (K) - 0 points</li>
+                                        <li>Queen (Q) - 0 points</li>
+                                        <li>Eight (8) - 0 points</li>
+                                        <li>Seven (7) - 0 points</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h5 class="font-semibold text-game-cream mb-2">Total Points:</h5>
+                                    <p class="text-game-cream/80">28 points total (7 points per suit)</p>
+                                    <p class="text-game-cream/80 mt-2">Some variations add 1 point for the last trick, making it 29 points.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Game Flow -->
+                    <section>
+                        <h4 class="text-xl font-semibold text-game-gold mb-3">Game Flow</h4>
+                        <div class="space-y-4">
+                            <div class="bg-slate-700/30 rounded-lg p-4">
+                                <h5 class="font-semibold text-game-cream mb-2">1. Initial Deal</h5>
+                                <p class="text-game-cream/80">Each player receives 4 cards. Play proceeds counterclockwise.</p>
+                            </div>
+                            
+                            <div class="bg-slate-700/30 rounded-lg p-4">
+                                <h5 class="font-semibold text-game-cream mb-2">2. Bidding Phase</h5>
+                                <p class="text-game-cream/80">Players bid from 15-28 points. Highest bidder wins and secretly chooses the trump suit.</p>
+                            </div>
+                            
+                            <div class="bg-slate-700/30 rounded-lg p-4">
+                                <h5 class="font-semibold text-game-cream mb-2">3. Final Deal</h5>
+                                <p class="text-game-cream/80">Each player receives 4 more cards (8 total).</p>
+                            </div>
+                            
+                            <div class="bg-slate-700/30 rounded-lg p-4">
+                                <h5 class="font-semibold text-game-cream mb-2">4. Trick-Taking</h5>
+                                <p class="text-game-cream/80">Players play cards in tricks. Trump suit is revealed when someone can't follow suit.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Scoring -->
+                    <section>
+                        <h4 class="text-xl font-semibold text-game-gold mb-3">Scoring System</h4>
+                        <div class="bg-slate-700/50 rounded-lg p-4">
+                            <ul class="text-game-cream/80 space-y-2">
+                                <li><strong>Bidding team meets/exceeds bid:</strong> +1 game point</li>
+                                <li><strong>Bidding team fails:</strong> -1 game point</li>
+                                <li><strong>Marriage bonus:</strong> King and Queen of trump suit = +20 points</li>
+                                <li><strong>Victory condition:</strong> First team to +6 game points wins</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <!-- Tips -->
+                    <section>
+                        <h4 class="text-xl font-semibold text-game-gold mb-3">Strategic Tips</h4>
+                        <div class="bg-slate-700/30 rounded-lg p-4">
+                            <ul class="text-game-cream/80 space-y-2">
+                                <li>• Bid carefully with only 4 cards - consider potential trump suits</li>
+                                <li>• Track high-value cards (Jacks and Nines) as they're played</li>
+                                <li>• Use trump cards strategically to win valuable tricks</li>
+                                <li>• Communicate with your partner through legal card play signals</li>
+                                <li>• Remember that trump suit stays hidden until someone can't follow suit</li>
+                            </ul>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: TutorialModal -->
+
+    <script>
+        // TODO: Implement complete 29 card game logic, AI opponents, multiplayer functionality
+        // TODO: Add proper card dealing animations, trump revelation mechanics
+        // TODO: Implement bidding system with validation, scoring calculations
+        // TODO: Add partnership coordination, game state management
+        // TODO: Create card playing validation (follow suit rules, trump mechanics)
+        // TODO: Implement marriage bonus detection, game point tracking
+        // TODO: Add sound effects, haptic feedback for mobile devices
+        // TODO: Create comprehensive tutorial system with interactive examples
+        // TODO: Implement online multiplayer with real-time synchronization
+        // TODO: Add Bluetooth connectivity for local multiplayer
+        // TODO: Create leaderboards, achievements, and progression system
+
+        (function() {
+            // Game state management
+            let gameState = {
+                currentScreen: 'gameMode', // 'gameMode', 'game', 'tutorial'
+                gameMode: null, // 'single', 'online', 'bluetooth'
+                players: [],
+                currentPlayer: 0,
+                trump: null,
+                trumpRevealed: false,
+                currentBid: 0,
+                biddingPlayer: null,
+                tricks: [],
+                scores: { team1: 0, team2: 0 },
+                gamePoints: { team1: 0, team2: 0 },
+                currentTrick: 1,
+                currentRound: 1
+            };
+
+            // UI Navigation
+            function showGameMode() {
+                document.getElementById('gameModeSelector').classList.remove('hidden');
+                document.getElementById('gameTable').classList.add('hidden');
+                document.getElementById('tutorialModal').classList.add('hidden');
+            }
+
+            function showGameTable() {
+                document.getElementById('gameModeSelector').classList.add('hidden');
+                document.getElementById('gameTable').classList.remove('hidden');
+            }
+
+            function showModal(modalId) {
+                document.getElementById(modalId).classList.remove('hidden');
+            }
+
+            function hideModal(modalId) {
+                document.getElementById(modalId).classList.add('hidden');
+            }
+
+            // Game initialization
+            function initializeGame(mode) {
+                gameState.gameMode = mode;
+                gameState.players = [
+                    { id: 0, name: 'You', isHuman: true, team: 1 },
+                    { id: 1, name: 'Player 2', isHuman: false, team: 1 },
+                    { id: 2, name: 'Player 3', isHuman: false, team: 2 },
+                    { id: 3, name: 'Player 4', isHuman: false, team: 2 }
+                ];
+                
+                showGameTable();
+                // TODO: Implement card dealing, initial game setup
+            }
+
+            // Event listeners for UI interactions
+            document.addEventListener('click', function(e) {
+                const target = e.target.closest('[data-event]');
+                if (!target) return;
+
+                const event = target.getAttribute('data-event');
+                
+                switch(event) {
+                    case 'click:startSinglePlayer':
+                        initializeGame('single');
+                        break;
+                    case 'click:startOnlineGame':
+                        initializeGame('online');
+                        break;
+                    case 'click:startBluetoothGame':
+                        initializeGame('bluetooth');
+                        break;
+                    case 'click:showTutorial':
+                        showModal('tutorialModal');
+                        break;
+                    case 'click:closeTutorial':
+                        hideModal('tutorialModal');
+                        break;
+                    case 'click:exitGame':
+                        showGameMode();
+                        break;
+                    case 'click:playCard':
+                        const cardId = target.getAttribute('data-card-id');
+                        // TODO: Implement card playing logic
+                        console.log('Playing card:', cardId);
+                        break;
+                    case 'click:confirmBid':
+                        hideModal('biddingModal');
+                        showModal('trumpSuitModal');
+                        break;
+                    case 'click:passBid':
+                        hideModal('biddingModal');
+                        // TODO: Implement bid passing logic
+                        break;
+                    case 'click:selectTrump':
+                        const suit = target.getAttribute('data-suit');
+                        gameState.trump = suit;
+                        hideModal('trumpSuitModal');
+                        // TODO: Start trick-taking phase
+                        break;
+                    case 'click:playAgain':
+                        hideModal('gameResultModal');
+                        initializeGame(gameState.gameMode);
+                        break;
+                    case 'click:backToMenu':
+                        hideModal('gameResultModal');
+                        showGameMode();
+                        break;
+                }
+            });
+
+            // Initialize app
+            showGameMode();
+        })();
+    </script>
+</body>
+</html>
