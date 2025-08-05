@@ -44,21 +44,21 @@ export function GameCard({
   };
 
   const cardVariants = {
-    hand: "w-16 h-22",
-    table: "w-14 h-20", 
-    opponent: "w-12 h-16"
+    hand: "w-20 h-28",
+    table: "w-16 h-24", 
+    opponent: "w-14 h-20"
   };
 
   return (
     <motion.div
       className={cn(
         cardVariants[position],
-        "relative rounded-lg border-2 shadow-lg cursor-pointer select-none",
+        "relative rounded-xl border-2 cursor-pointer select-none",
         isBack 
-          ? "bg-gradient-to-br from-blue-800 to-blue-900 border-blue-700" 
-          : "bg-white border-gray-300",
-        isPlayable && "hover:transform hover:-translate-y-2 transition-transform duration-200",
-        isSelected && "transform -translate-y-3 ring-2 ring-yellow-400",
+          ? "bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 border-slate-600 shadow-xl" 
+          : "bg-gradient-to-br from-white to-gray-50 border-gray-200 shadow-2xl",
+        isPlayable && "hover:shadow-2xl hover:border-yellow-400/50 transition-all duration-300",
+        isSelected && "transform -translate-y-4 ring-4 ring-yellow-400/80 shadow-2xl border-yellow-400",
         !isPlayable && !isBack && "cursor-default",
         className
       )}
@@ -66,23 +66,43 @@ export function GameCard({
         transform: `rotate(${rotation}deg)` 
       }}
       onClick={handleClick}
-      whileHover={isPlayable ? { scale: 1.05 } : {}}
+      whileHover={isPlayable ? { y: -8, scale: 1.05 } : {}}
       whileTap={isPlayable ? { scale: 0.95 } : {}}
       data-testid={card ? `card-${card.suit}-${card.rank}` : "card-back"}
     >
       {isBack ? (
-        <div className="w-full h-full flex items-center justify-center">
-          <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
-            <i className="fas fa-diamond text-white text-sm"></i>
+        <div className="w-full h-full flex items-center justify-center relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-purple-600/20"></div>
+          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
+            <span className="text-white font-bold text-lg">29</span>
           </div>
+          <div className="absolute inset-2 border-2 border-blue-400/30 rounded-lg"></div>
         </div>
       ) : card ? (
-        <div className="w-full h-full flex flex-col items-center justify-center p-1">
-          <div className={cn("text-2xl", suitColors[card.suit])}>
+        <div className="w-full h-full flex flex-col items-center justify-between p-2 relative">
+          {/* Top left rank and suit */}
+          <div className="flex flex-col items-center">
+            <div className={cn("text-lg font-bold leading-none", suitColors[card.suit])}>
+              {card.rank}
+            </div>
+            <div className={cn("text-xl", suitColors[card.suit])}>
+              {suitSymbols[card.suit]}
+            </div>
+          </div>
+          
+          {/* Center symbol */}
+          <div className={cn("text-4xl", suitColors[card.suit])}>
             {suitSymbols[card.suit]}
           </div>
-          <div className="text-lg font-bold text-gray-800 leading-none">
-            {card.rank}
+          
+          {/* Bottom right rank and suit (flipped) */}
+          <div className="flex flex-col items-center transform rotate-180">
+            <div className={cn("text-lg font-bold leading-none", suitColors[card.suit])}>
+              {card.rank}
+            </div>
+            <div className={cn("text-xl", suitColors[card.suit])}>
+              {suitSymbols[card.suit]}
+            </div>
           </div>
         </div>
       ) : (
