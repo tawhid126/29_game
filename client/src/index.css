@@ -1,0 +1,186 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(20, 14.3%, 4.1%);
+  --muted: hsl(60, 4.8%, 95.9%);
+  --muted-foreground: hsl(25, 5.3%, 44.7%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(20, 14.3%, 4.1%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(20, 14.3%, 4.1%);
+  --border: hsl(20, 5.9%, 90%);
+  --input: hsl(20, 5.9%, 90%);
+  --primary: hsl(142, 76%, 36%);
+  --primary-foreground: hsl(355, 100%, 97%);
+  --secondary: hsl(60, 4.8%, 95.9%);
+  --secondary-foreground: hsl(24, 9.8%, 10%);
+  --accent: hsl(60, 4.8%, 95.9%);
+  --accent-foreground: hsl(24, 9.8%, 10%);
+  --destructive: hsl(0, 84.2%, 60.2%);
+  --destructive-foreground: hsl(60, 9.1%, 97.8%);
+  --ring: hsl(20, 14.3%, 4.1%);
+  --radius: 0.5rem;
+  
+  /* Game-specific colors matching the design */
+  --game-green: hsl(120, 60%, 25%);
+  --game-sage: hsl(120, 30%, 40%);
+  --game-gold: hsl(45, 76%, 55%);
+  --game-cream: hsl(45, 40%, 85%);
+  --trump-amber: hsl(45, 93%, 47%);
+}
+
+.dark {
+  --background: hsl(240, 10%, 3.9%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --popover: hsl(240, 10%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --primary: hsl(142, 76%, 36%);
+  --primary-foreground: hsl(355, 100%, 97%);
+  --secondary: hsl(240, 3.7%, 15.9%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(240, 3.7%, 15.9%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(240, 4.9%, 83.9%);
+  --radius: 0.5rem;
+  
+  /* Dark mode game colors */
+  --game-green: hsl(120, 40%, 15%);
+  --game-sage: hsl(120, 25%, 25%);
+  --game-gold: hsl(45, 76%, 55%);
+  --game-cream: hsl(45, 20%, 75%);
+  --trump-amber: hsl(45, 93%, 47%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+/* Game-specific styles */
+.card-shadow {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.game-table {
+  background: radial-gradient(ellipse at center, hsl(120, 60%, 25%) 0%, hsl(220, 13%, 18%) 100%);
+}
+
+.traditional-pattern {
+  background-image: 
+    radial-gradient(circle at 25% 25%, hsla(45, 76%, 55%, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, hsla(45, 76%, 55%, 0.1) 0%, transparent 50%);
+}
+
+/* Card animations */
+@keyframes cardDeal {
+  from { 
+    transform: translateY(-100px) rotate(-10deg); 
+    opacity: 0; 
+  }
+  to { 
+    transform: translateY(0) rotate(0deg); 
+    opacity: 1; 
+  }
+}
+
+@keyframes cardFlip {
+  0% { transform: rotateY(0deg); }
+  50% { transform: rotateY(90deg); }
+  100% { transform: rotateY(0deg); }
+}
+
+@keyframes trumpReveal {
+  0% { 
+    transform: scale(1); 
+    opacity: 0.5; 
+  }
+  50% { 
+    transform: scale(1.2); 
+    opacity: 1; 
+  }
+  100% { 
+    transform: scale(1); 
+    opacity: 1; 
+  }
+}
+
+.animate-card-deal {
+  animation: cardDeal 0.5s ease-out;
+}
+
+.animate-card-flip {
+  animation: cardFlip 0.3s ease-in-out;
+}
+
+.animate-trump-reveal {
+  animation: trumpReveal 0.8s ease-out;
+}
+
+/* Utility classes for game colors */
+.bg-game-green {
+  background-color: var(--game-green);
+}
+
+.bg-game-sage {
+  background-color: var(--game-sage);
+}
+
+.bg-game-gold {
+  background-color: var(--game-gold);
+}
+
+.bg-game-cream {
+  background-color: var(--game-cream);
+}
+
+.bg-trump-amber {
+  background-color: var(--trump-amber);
+}
+
+.text-game-green {
+  color: var(--game-green);
+}
+
+.text-game-sage {
+  color: var(--game-sage);
+}
+
+.text-game-gold {
+  color: var(--game-gold);
+}
+
+.text-game-cream {
+  color: var(--game-cream);
+}
+
+.text-trump-amber {
+  color: var(--trump-amber);
+}
+
+.border-game-green {
+  border-color: var(--game-green);
+}
+
+.border-game-gold {
+  border-color: var(--game-gold);
+}
+
+.border-trump-amber {
+  border-color: var(--trump-amber);
+}
